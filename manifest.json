@@ -1,0 +1,9 @@
+{
+  "id": "canvas2anki",
+  "name": "Canvas2Anki",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Turn visual Obsidian .canvas concept maps into structured Anki flashcards via AnkiConnect.",
+  "author": "wise615",
+  "isDesktopOnly": true
+}
