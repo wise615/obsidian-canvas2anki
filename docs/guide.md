@@ -22,6 +22,22 @@ This guide covers setup, all five export paths, Markdown and LaTeX conversion, n
 - If you route AnkiConnect through a custom proxy or modify AnkiConnect's `webCorsOriginList` (**Tools > Add-ons > AnkiConnect > Config**), ensure `"http://localhost"` or `"app://obsidian.md"` is permitted if your proxy inspects origin headers.
 - For **Canvas Image Occlusion**, Canvas2Anki renders pure vector SVG (without `<foreignObject>`) and rasterizes it via HTML5 `<canvas>` `toBlob("image/png")`. Avoiding `<foreignObject>` prevents Chromium/Electron from tainting the `<canvas>` during PNG export.
 
+### Updating from 0.2.4 or earlier
+
+Up to 0.2.4 the plugin's folder was `<Vault>/.obsidian/plugins/canvas2anki/`; it is now `<Vault>/.obsidian/plugins/canvas-to-anki/`. To update:
+
+1. Put `main.js`, `manifest.json` and `styles.css` in the new folder, `canvas-to-anki`.
+2. Restart Obsidian.
+3. Under **Settings > Community plugins**, switch the old **Canvas2Anki** off. It is the one with the older version number. Do not uninstall it yet: that deletes its folder, and your record with it.
+4. Switch the new one on.
+5. Delete the old folder only after a sync looks right.
+
+Once the new one has taken over, do not switch the old one on again: what it syncs then is missing from the new record.
+
+The new folder takes over your settings (`data.json`) and the record of which card belongs to which canvas (`sync-state.json`), and leaves those two files in the old folder as they are. A file already in the new folder is never replaced. A `license-state.json` that 0.2.2 or earlier left in the old folder is removed once your license has moved out of it. Your cards, their review history and your license stay. Hotkeys you set for Canvas2Anki's commands have to be set again.
+
+While the old Canvas2Anki is still switched on, the new one copies nothing and syncs nothing, and tells you to switch the old one off. It carries on by itself a few seconds after you have, without a restart.
+
 ---
 
 ## 2. Export Paths
@@ -364,5 +380,5 @@ Both are unlocked in early access: no license key is required yet.
 - **Local-only sync**: Canvas2Anki sends Anki sync requests solely to your configured local AnkiConnect URL (`http://127.0.0.1:8765` by default). Direct `.apkg` generation runs completely offline in-memory and writes only inside the vault.
 - **Optional license verification**: external HTTPS calls go strictly to `https://api.polar.sh/v1/customer-portal/license-keys/*` and only when a license key is saved or managed. Unlicensed users make zero external network requests, and clicking an `obsidian://` link on a Pro card opens Obsidian locally without making network requests.
 - **Zero telemetry**: no analytics, personal identifiers, hostnames, or vault contents are transmitted.
-- **Non-destructive sync**: Canvas2Anki never deletes Anki notes. Removed canvas content either stays untouched (default) or is soft-archived - suspended and tagged `c2a/archived` - when the Pro soft-archive feature is enabled. Mapping state is stored locally in `<Vault>/.obsidian/plugins/canvas2anki/` (`sync-state.json`). The Pro license is kept on this computer, not in a vault.
+- **Non-destructive sync**: Canvas2Anki never deletes Anki notes. Removed canvas content either stays untouched (default) or is soft-archived - suspended and tagged `c2a/archived` - when the Pro soft-archive feature is enabled. Mapping state is stored locally in `<Vault>/.obsidian/plugins/canvas-to-anki/` (`sync-state.json`). The Pro license is kept on this computer, not in a vault.
 - **Pro tools in early access**: the QBank/exam tags and drawer, the cram builder, the mastery panel and the mobile-edit guard are unlocked in early access and add no network calls beyond the local AnkiConnect endpoint; `c2a/cram` is a local Anki tag like any other.

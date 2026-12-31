@@ -40,10 +40,24 @@ Turn visual Obsidian `.canvas` concept maps into structured Anki flashcards via 
 ## Installation
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/wise615/obsidian-canvas2anki/releases/latest).
-2. Copy all three into `<Vault>/.obsidian/plugins/canvas2anki/` (make the folder if it is not there yet).
+2. Copy all three into `<Vault>/.obsidian/plugins/canvas-to-anki/` (make the folder if it is not there yet).
 3. Restart Obsidian, then switch on **Canvas2Anki** under **Settings > Community plugins**.
 
-To update, replace those three files and restart Obsidian. Leave the other files in that folder: they record which card in Anki belongs to which canvas.
+To update from 0.2.5 on, replace those three files and restart Obsidian. Leave the other files in that folder: they record which card in Anki belongs to which canvas.
+
+### Updating from 0.2.4 or earlier
+
+The plugin's folder is now `canvas-to-anki`; before, it was `canvas2anki`. This once, update in this order:
+
+1. Put the three files in a new folder, `<Vault>/.obsidian/plugins/canvas-to-anki/`.
+2. Restart Obsidian.
+3. Under **Settings > Community plugins**, switch the old **Canvas2Anki** off. It is the one with the older version number. Do not uninstall it yet: that deletes its folder, and your record with it.
+4. Switch the new one on.
+5. Delete the old `canvas2anki` folder only after a sync looks right.
+
+Once the new one has taken over, do not switch the old one on again: what it syncs then is missing from the new record.
+
+The new folder takes over your settings and the record of your cards, so your cards, their review history and your license stay. Hotkeys you set for Canvas2Anki's commands have to be set again.
 
 ## Quick Start
 
@@ -61,7 +75,7 @@ Canvas2Anki runs exclusively on desktop (`isDesktopOnly: true`) and uses **Optio
 - **Offline `.apkg` export**: direct package generation runs fully in-memory and writes only inside the vault - no network requests, even for Pro users.
 - **Optional Pro license checks**: when (and only when) you enter a `C2A-...` Polar license key, the plugin sends HTTPS POST requests to Polar's public Customer Portal license endpoints (`https://api.polar.sh/v1/customer-portal/license-keys/activate`, `/validate`, and `/deactivate`) containing only your license key, organization/benefit IDs, activation ID, and, when activating, a label made of your system and the date, such as `Canvas2Anki on macOS, 2026-12-30` (`Canvas2Anki Desktop` if the system is unknown), so you can tell your activations apart. Unlicensed Free Core users trigger zero external network requests.
 - **Early-access Pro tools**: pathway grouping, the QBank/exam tags and drawer, the cram builder, the mastery panel, the mobile-edit guard, and the AnkiMobile media optimizer/card CSS/orphan sweep are unlocked in early access and add no network calls beyond the local AnkiConnect endpoint; `c2a/cram` is a local Anki tag like any other.
-- **Zero telemetry**: Canvas2Anki collects no analytics, usage tracking, hostnames, vault contents, or account data, and stores its sync record inside `<Vault>/.obsidian/plugins/canvas2anki/` (`sync-state.json`). The license is kept on this computer, in Obsidian's own local storage, not in a vault.
+- **Zero telemetry**: Canvas2Anki collects no analytics, usage tracking, hostnames, vault contents, or account data, and stores its sync record inside `<Vault>/.obsidian/plugins/canvas-to-anki/` (`sync-state.json`). The license is kept on this computer, in Obsidian's own local storage, not in a vault.
 
 ## License & Source Code
 
