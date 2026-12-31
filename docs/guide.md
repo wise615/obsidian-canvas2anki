@@ -6,7 +6,7 @@ This guide covers setup, all five export paths, Markdown and LaTeX conversion, n
 
 ## 1. Prerequisites & AnkiConnect Setup
 
-1. **Obsidian Desktop** v1.5.0 or newer (`isDesktopOnly: true`).
+1. **Obsidian Desktop** v1.5.1 or newer (`isDesktopOnly: true`).
 2. **Anki Desktop** running on the same machine:
    - **Anki 23.10+** is required for the built-in **Image Occlusion** note type (`native-io` and `native-io-hide-all` modes).
    - Earlier Anki versions still work for **Edge Cloze**, **Edge Basic**, **Highlight-to-Cloze**, and **Interactive click-to-reveal overlay** (`Canvas2Anki Occlusion`).
@@ -303,10 +303,14 @@ Also worth knowing:
 Canvas2Anki follows Obsidian's Optional Payments model:
 
 - **Free Core**: single-canvas sync, Edge Cloze, Edge Basic, Highlight-to-Cloze, `#C2A::` hierarchical tags (plus optional legacy `canvas/<group>` tags), Flat base deck routing, Sync-as-Suspended, and the Preview-Sync modal work without any license key or external network requests.
-- **Canvas2Anki Pro ($19 one-time, up to 3 devices)**: unlocks Canvas Image Occlusion - whole-canvas rasters and callout occlusion on vault images - Group-to-Subdeck routing, Color-rule filtering, Batch folder sync, the Card-back visual mini-map & `obsidian://` deep-links, Soft-archive deletion safety and Direct `.apkg` package export. Vault image resolution and `![[…]]` embeds are early-access features and do not require the license. Pathway grouping, the QBank tools, the cram builder, the mastery panel, the mobile-edit guard, the media optimizer, card CSS and orphan sweep are early-access Pro: unlocked for every install today, and they may need a license later.
-- **Activating a key**: open **Settings > Canvas2Anki > Pro license**, paste your `C2A-...` key from Polar, and click **Activate**.
-- **Offline grace caching**: validated Pro licenses stay active offline for up to 14 days (`license-state.json`). When online, Canvas2Anki re-validates stale sessions (>24h old) once on startup; explicit revocations or deactivations from Polar lock Pro immediately.
-- **Deactivate & Reset**: click **Deactivate** while online to release your device's activation slot on Polar (freeing one of the 3 activations), or **Reset locally** to clear the cached key from this device while offline.
+- **Canvas2Anki Pro ($19 one-time, up to 3 computers)**: unlocks Canvas Image Occlusion - whole-canvas rasters and callout occlusion on vault images - Group-to-Subdeck routing, Color-rule filtering, Batch folder sync, the Card-back visual mini-map & `obsidian://` deep-links, Soft-archive deletion safety and Direct `.apkg` package export. Vault image resolution and `![[…]]` embeds are early-access features and do not require the license. Pathway grouping, the QBank tools, the cram builder, the mastery panel, the mobile-edit guard, the media optimizer, card CSS and orphan sweep are early-access Pro: unlocked for every install today, and they may need a license later.
+- **Activating a key**: open **Settings > Canvas2Anki > Pro license**, paste the key you got after buying Pro (it starts with `C2A`), and press Return or click **Activate**. A label such as `License key:`, quotes, spaces, line breaks or lower case copied with it do not matter. Pro works at once, without a restart.
+- **Lost your key?** **Find my key** opens [Polar's customer portal](https://polar.sh/yjk-labs/portal).
+- **If activating does not work**, the message below the field says why and what to do, and what you typed stays: the key is incomplete or unknown, all 3 computers are in use (free a place in the portal), Polar cannot be reached (check your connection), or the key was revoked.
+- **Computers and vaults**: one key works on up to 3 computers. All vaults on a computer share one of those places, so enter the key once per computer. The license stays on the computer: it is not saved in a vault, and syncing a vault does not copy it. In Polar's customer portal each place is listed by system and date, such as `Canvas2Anki on macOS, 2026-12-30`.
+- **What is sent**: your key, the organization and product IDs, the activation ID and, when you activate, that label. No computer or user name.
+- **Offline grace caching**: validated Pro licenses stay active offline for up to 14 days. When online, Canvas2Anki re-validates stale sessions (>24h old) once on startup; explicit revocations or deactivations from Polar lock Pro immediately.
+- **Deactivate & Reset**: click **Deactivate** while online to free this computer's place, or free any place in Polar's customer portal (for a computer you no longer have). After **Deactivate** or **Reset locally**, Pro stays off on this computer until you enter a key again. If **Deactivate** cannot reach Polar, **Reset locally** appears: it clears the key from this computer without telling Polar, so the place stays in use until you free it in the portal. It also appears if the saved license cannot be read.
 
 ---
 
@@ -360,5 +364,5 @@ Both are unlocked in early access: no license key is required yet.
 - **Local-only sync**: Canvas2Anki sends Anki sync requests solely to your configured local AnkiConnect URL (`http://127.0.0.1:8765` by default). Direct `.apkg` generation runs completely offline in-memory and writes only inside the vault.
 - **Optional license verification**: external HTTPS calls go strictly to `https://api.polar.sh/v1/customer-portal/license-keys/*` and only when a license key is saved or managed. Unlicensed users make zero external network requests, and clicking an `obsidian://` link on a Pro card opens Obsidian locally without making network requests.
 - **Zero telemetry**: no analytics, personal identifiers, hostnames, or vault contents are transmitted.
-- **Non-destructive sync**: Canvas2Anki never deletes Anki notes. Removed canvas content either stays untouched (default) or is soft-archived - suspended and tagged `c2a/archived` - when the Pro soft-archive feature is enabled. Mapping state is stored locally in `<Vault>/.obsidian/plugins/canvas2anki/` (`sync-state.json` and `license-state.json`).
+- **Non-destructive sync**: Canvas2Anki never deletes Anki notes. Removed canvas content either stays untouched (default) or is soft-archived - suspended and tagged `c2a/archived` - when the Pro soft-archive feature is enabled. Mapping state is stored locally in `<Vault>/.obsidian/plugins/canvas2anki/` (`sync-state.json`). The Pro license is kept on this computer, not in a vault.
 - **Pro tools in early access**: the QBank/exam tags and drawer, the cram builder, the mastery panel and the mobile-edit guard are unlocked in early access and add no network calls beyond the local AnkiConnect endpoint; `c2a/cram` is a local Anki tag like any other.

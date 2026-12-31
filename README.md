@@ -28,22 +28,22 @@ Turn visual Obsidian `.canvas` concept maps into structured Anki flashcards via 
 - **Filtered cram builder** (Pro, early access): tag matching Anki cards with `c2a/cram` by scope (all cards, deck, folder tag prefix, or one canvas), extra tags, minimum lapses, leech status, and card colors - then open Anki's browser on the tag and copy the AnkiMobile-ready `tag:c2a/cram` Filtered Deck query. The tag survives re-syncs and can be cleared in one command.
 - **Mastery panel** (Pro, early access): a read-only ribbon/command panel that aggregates lapses, intervals, leech tags and suspended state for every synced note - bucketed Mature/Learning/Leech/Suspended with per-canvas and per-folder scopes - and opens the source canvas from each row.
 - **Mobile-edit guard** (Pro, early access): before an update would overwrite fields changed outside Canvas2Anki (e.g. on AnkiMobile), the Preview modal flags the card and offers keep Obsidian version / pull mobile edits into the canvas (for cards where nothing would be lost) / skip; quick sync skips divergent cards instead of silently overwriting. Cards unchanged in Obsidian but edited in Anki get an **Edited in Anki** row in Preview (Pull into canvas / Overwrite with Obsidian / Leave, default Leave); a quick sync only adds one summary line such as "2 cards edited in Anki - open Preview to review". After updating from 0.1.0, which kept no copy of what it wrote, a card changed in Anki is left alone until you choose in the preview; see the [guide](docs/guide.md#mobile-edit-guard).
-- **Optional Pro Licensing** ($19 one-time via Polar, up to 3 devices): paste your `C2A-...` key under **Settings > Canvas2Anki > Pro license**; validated licenses cache locally for 14 days of offline study and can be deactivated or reset per device.
+- **Optional Pro Licensing** ($19 one-time via Polar, up to 3 computers): paste your `C2A-...` key under **Settings > Canvas2Anki > Pro license** and press Return. A label, quotes or line breaks copied with it do not matter, and **Find my key** there opens [Polar's customer portal](https://polar.sh/yjk-labs/portal). All vaults on a computer share one of the three places, and a synced vault does not carry the license to another computer. Free a place with **Deactivate** or in Polar's customer portal. A validated license works offline for 14 days.
 
 ## Prerequisites
 
-1. **Obsidian Desktop** (v1.5.0+)
+1. **Obsidian Desktop** (v1.5.1+)
 2. **Anki Desktop** with the **AnkiConnect** add-on installed (code `2055492159`), running locally on `http://127.0.0.1:8765`.
    - Built-in native **Image Occlusion** modes require **Anki Desktop 23.10+**.
    - The **Interactive click-to-reveal overlay** mode works on older Anki versions by creating a `Canvas2Anki Occlusion` note type automatically.
 
 ## Installation
 
-1. Download `main.js` and `manifest.json` from the [latest release](https://github.com/wise615/obsidian-canvas2anki/releases/latest).
-2. Copy both into `<Vault>/.obsidian/plugins/canvas2anki/` (make the folder if it is not there yet).
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/wise615/obsidian-canvas2anki/releases/latest).
+2. Copy all three into `<Vault>/.obsidian/plugins/canvas2anki/` (make the folder if it is not there yet).
 3. Restart Obsidian, then switch on **Canvas2Anki** under **Settings > Community plugins**.
 
-To update, replace those two files and restart Obsidian. Leave the other files in that folder: they record which card in Anki belongs to which canvas.
+To update, replace those three files and restart Obsidian. Leave the other files in that folder: they record which card in Anki belongs to which canvas.
 
 ## Quick Start
 
@@ -59,9 +59,9 @@ Canvas2Anki runs exclusively on desktop (`isDesktopOnly: true`) and uses **Optio
 
 - **Local Anki sync**: sends HTTP POST requests solely to your configured local AnkiConnect endpoint (`http://127.0.0.1:8765` by default), including the media calls it uses for optimization and the orphan sweep (`getMediaFilesNames`, `storeMediaFile`, `deleteMediaFile`, `modelStyling`, `updateModelStyling`) - all local operations on your own collection.
 - **Offline `.apkg` export**: direct package generation runs fully in-memory and writes only inside the vault - no network requests, even for Pro users.
-- **Optional Pro license checks**: when (and only when) you enter a `C2A-...` Polar license key, the plugin sends HTTPS POST requests to Polar's public Customer Portal license endpoints (`https://api.polar.sh/v1/customer-portal/license-keys/activate`, `/validate`, and `/deactivate`) containing only your license key, organization/benefit IDs, activation ID, and a generic `"Canvas2Anki Desktop"` label. Unlicensed Free Core users trigger zero external network requests.
+- **Optional Pro license checks**: when (and only when) you enter a `C2A-...` Polar license key, the plugin sends HTTPS POST requests to Polar's public Customer Portal license endpoints (`https://api.polar.sh/v1/customer-portal/license-keys/activate`, `/validate`, and `/deactivate`) containing only your license key, organization/benefit IDs, activation ID, and, when activating, a label made of your system and the date, such as `Canvas2Anki on macOS, 2026-12-30` (`Canvas2Anki Desktop` if the system is unknown), so you can tell your activations apart. Unlicensed Free Core users trigger zero external network requests.
 - **Early-access Pro tools**: pathway grouping, the QBank/exam tags and drawer, the cram builder, the mastery panel, the mobile-edit guard, and the AnkiMobile media optimizer/card CSS/orphan sweep are unlocked in early access and add no network calls beyond the local AnkiConnect endpoint; `c2a/cram` is a local Anki tag like any other.
-- **Zero telemetry**: Canvas2Anki collects no analytics, usage tracking, hostnames, vault contents, or account data, and stores sync and license caches locally inside `<Vault>/.obsidian/plugins/canvas2anki/` (`sync-state.json` and `license-state.json`).
+- **Zero telemetry**: Canvas2Anki collects no analytics, usage tracking, hostnames, vault contents, or account data, and stores its sync record inside `<Vault>/.obsidian/plugins/canvas2anki/` (`sync-state.json`). The license is kept on this computer, in Obsidian's own local storage, not in a vault.
 
 ## License & Source Code
 
