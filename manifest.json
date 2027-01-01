@@ -1,7 +1,7 @@
 {
   "id": "canvas-to-anki",
   "name": "Canvas2Anki",
-  "version": "0.2.6",
+  "version": "1.0.0",
   "minAppVersion": "1.5.1",
   "description": "Turn visual canvas concept maps into Anki flashcards through AnkiConnect.",
   "author": "wise615",

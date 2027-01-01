@@ -26,11 +26,10 @@ This guide covers setup, all five export paths, Markdown and LaTeX conversion, n
 
 Up to 0.2.4 the plugin's folder was `<Vault>/.obsidian/plugins/canvas2anki/`; it is now `<Vault>/.obsidian/plugins/canvas-to-anki/`. To update:
 
-1. Put `main.js`, `manifest.json` and `styles.css` in the new folder, `canvas-to-anki`.
-2. Restart Obsidian.
-3. Under **Settings > Community plugins**, switch the old **Canvas2Anki** off. It is the one with the older version number. Do not uninstall it yet: that deletes its folder, and your record with it.
-4. Switch the new one on.
-5. Delete the old folder only after a sync looks right.
+1. Install the new one from Obsidian's plugin directory (**Settings > Community plugins > Browse**), without enabling it yet. Or put `main.js`, `manifest.json` and `styles.css` in the new folder, `canvas-to-anki`, and restart Obsidian.
+2. Under **Settings > Community plugins**, switch the old **Canvas2Anki** off. It is the one with the older version number. Do not uninstall it yet: that deletes its folder, and your record with it.
+3. Switch the new one on.
+4. Delete the old folder only after a sync looks right.
 
 Once the new one has taken over, do not switch the old one on again: what it syncs then is missing from the new record.
 
@@ -42,7 +41,7 @@ While the old Canvas2Anki is still switched on, the new one copies nothing and s
 
 ## 2. Export Paths
 
-The first four export paths toggle in **Settings > Canvas2Anki** and can be overridden for a single run inside the **Preview-Sync** modal. **Pathway grouping** is a Pro early-access opt-in: it is off by default (so upgrading never silently replaces already-synced edge notes), enabled under **Settings > Canvas2Anki > Pathway grouping (Pro)**, and can still be toggled per run in Preview-Sync. Each path uses an isolated key namespace in `sync-state.json`, so multiple paths can export from the same canvas without colliding or duplicating notes.
+The first four export paths toggle in **Settings > Canvas2Anki** and can be overridden for a single run inside the **Preview-Sync** modal. **Pathway grouping** is a Pro opt-in: it is off by default (so upgrading never silently replaces already-synced edge notes), enabled under **Settings > Canvas2Anki > Pathway grouping**, and can still be toggled per run in Preview-Sync. Each path uses an isolated key namespace in `sync-state.json`, so multiple paths can export from the same canvas without colliding or duplicating notes.
 
 | Export path | Default | Anki model | Sync key pattern | Notes |
 | --- | --- | --- | --- | --- |
@@ -54,13 +53,19 @@ The first four export paths toggle in **Settings > Canvas2Anki** and can be over
 
 ### Pathway grouping (Pro)
 
-Medical canvases organize facts as pathways, drug mechanisms, and comparison tables. With **Pathway grouping** on (off by default; enable it under **Settings > Canvas2Anki > Pathway grouping (Pro)** or per run via the Preview-Sync toggle, with an active edge export path and the Pro entitlement), Canvas2Anki detects three patterns and emits one grouped card each instead of the per-edge cards they consume:
+Medical canvases organize facts as pathways, drug mechanisms, and comparison tables. With **Pathway grouping** on (off by default; enable it under **Settings > Canvas2Anki > Pathway grouping** or per run via the Preview-Sync toggle, with an active edge export path and the Pro entitlement), Canvas2Anki detects three patterns and emits one grouped card each instead of the per-edge cards they consume:
 
 - **Chains** - a directed run of **3 or more** text nodes joined by labeled edges (the label acts as the step verb, e.g. `Glucose → [phosphorylated by] → Glucose-6-phosphate → [enter] → Glycolysis`). The whole chain becomes **one `Cloze` note**: `{{c1::…}} → [label] → {{c2::…}} → …` in path order, so Anki schedules one card per step and each card hides exactly one node while the step verbs stay visible (AnKing-style sequential reveal). Two-node edges never group - they stay regular edge cards. With **Settings > One-by-one chain reveal (Pro)** on, chain notes use the **`Canvas2Anki Chain`** note type instead: every step shares cloze `1`, so **one card** is scheduled per chain - the front hides every step as `[...]` with the step verbs still visible, and the back reveals the answers one-by-one in path order. Press `N` or tap the **Next step** button for the next step (works on phones), `G` for all; without JavaScript the back simply shows every answer. The note type is created automatically via `createModel`; because Anki cannot change a note's type in place, enabling this after chain cards already synced reports a note-type conflict until the old notes are removed.
 - **Drug hubs** - a text node with **3 or more** distinct labeled spoke targets (e.g. a drug node pointing to `MOA`, `Toxicity`, `Antidote`). Each spoke becomes one `Basic` card (`Drug → [MOA] → ?` / answer on the back), and the spoke edges are consumed.
 - **Tables** - the first GitHub-style markdown table inside a text node becomes one **`Canvas2Anki Table`** note (created automatically via `createModel`, idempotent across syncs). The Front shows the node's surrounding context with a `*(table)*` placeholder; the Back renders the table as HTML with column alignment.
 
 Detection is conservative: only labeled, text-to-text, color-filter-allowed edges with non-empty text on both ends qualify; unlabeled edges, `<->` associations, chains that branch or merge, and tables inside fenced code blocks are ignored. Chain, hub and table nodes all keep their Highlight-to-Cloze cards; only the consumed edges lose their per-edge cards. Toggle **Pathway grouping** in the Preview-Sync modal to override the saved setting for a single run.
+
+Grouping never costs you a card you study. An arrow card you already have is set aside (see section 14) only once Anki has the grouped card in its place. If Anki does not take the grouped card, or you leave it out in the preview, the arrow cards it would replace stay and keep updating, and a sync that Anki refused it in says so. With only **Edge Basic** on this is what happens to a drug box whose arrows you had synced: each drug card asks what its arrow card already asks, so Anki keeps the arrow card.
+
+Without a license each arrow makes its own card and no table cards are made. Grouped cards already in Anki are left as they are: they are not changed and not archived.
+
+With only **Edge Basic** on, an arrow out of a drug box asks exactly what its drug card asks, and Anki takes no second card like that. With grouping off or unlicensed, no arrow card is made: the sync and the preview say so, and the drug card stays in your reviews. It keeps its old answer, also if you change the answer on the canvas. If you change the box or the label, the arrow card is made.
 
 ### Image Occlusion Modes
 
@@ -82,7 +87,8 @@ Every occlusion card's header adds a one-line prompt under the canvas or group n
 
 ### Vault images & callout occlusion
 
-Vault image resolution and `![[…]]` embeds are unlocked in early access through the `f4` entitlement (enabled for every install today, like the QBank tools). **Callout occlusion cards** ride the Image Occlusion export path, so they additionally need a Canvas2Anki Pro license, same as whole-canvas occlusion:
+Pictures from your vault, `![[…]]` embeds and callout cards need a Canvas2Anki Pro license. Without one, `![[…]]` in a text box is plain text, as you typed it. A card already in Anki that would lose a picture this way is left as it is, see [Without a license](#without-a-license).
+
 
 - **`file` nodes that point at images** (`png`, `jpg`, `jpeg`, `webp`, `gif`) are read from the vault via `readBinary` and rendered as the actual image - cover-cropped inside the node's color chrome - instead of the `FILE` badge, both in card rasters and in the whole-canvas occlusion PNG.
 - **Callout occlusion**: a text node whose bounds sit inside or overlap an image `file` node's bounds (at least half its area covered, painted after the image) is treated as a callout. Each callout becomes its own Image Occlusion card (`<path>::callout-occlusion::<imageId>::<nodeId>`, or `::callout-occlusion-click::` / a single `::callout-occlusion::<imageId>` card under the other two modes) masked against a raster of just that image's region, uploaded as `c2a-<sha256>.png`. A callout whose image resolved gets only this image-region card - it is excluded from the whole-canvas occlusion set so the label is studied once; callouts on missing images still get whole-canvas cards. Card backs carry the callout's rendered text, an `obsidian://` link to the source image, the mini-map, and the QBank drawer when enabled. A callout with `==highlights==` still gets its normal Highlight-to-Cloze card too; without highlights it produces no plain text card.
@@ -106,7 +112,7 @@ Canvas2Anki converts Obsidian Markdown to Anki-friendly HTML before syncing:
 - **Code & rich text**:
   - Fenced code blocks (` ``` `) and inline code (`` `...` ``) are preserved verbatim without interpreting inner Markdown, math, or `==highlights==`.
   - Headings, bold (`**...**`), italic (`*...*`), strikethrough (`~~...~~`), bullet/numbered lists, blockquotes, safe `http`/`https` links, `==highlights==` (`<mark>`), and line breaks render as clean HTML.
-  - `![[…]]` wiki embeds resolve (early access, no license needed): image embeds become Anki media `<img>` references uploaded from the vault, and note embeds become `obsidian://` links. Embeds inside code, math, or escaped `\![[…]]` stay literal.
+  - `![[…]]` wiki embeds resolve with Pro: image embeds become Anki media `<img>` references uploaded from the vault, and note embeds become `obsidian://` links. Without a license they stay as written. Embeds inside code, math, or escaped `\![[…]]` stay literal.
 - **Duplicate first-field protection**:
   - If two distinct cards in the same deck share an identical first field (such as two unlabeled Basic edges starting from the same source node), Canvas2Anki appends a hidden `<!-- c2a:<edgeId> -->` comment and sets `allowDuplicate: true` so both distinct cards sync cleanly. Exact duplicates are skipped with a warning.
 
@@ -171,7 +177,9 @@ By default (**Preview changes before syncing** enabled), standard Sync commands 
 Inside the **Preview-Sync** modal:
 
 - **Action counts**: shows `Create`, `Update`, `Heal` (note deleted in Anki and recreated), `Unchanged`, plus `Filtered` and `Model conflict` when applicable.
-- **Per-run export toggles**: toggle Edge Cloze, Edge Basic, Highlight Cloze, Image Occlusion, or Pathway grouping for the current run without modifying saved Settings.
+- **Per-run export toggles**: toggle Edge Cloze, Edge Basic, Highlight Cloze, Image Occlusion, or Pathway grouping for the current run without modifying saved Settings. Image Occlusion and Pathway grouping are locked without a license.
+- **Kept** rows: without a license, a card whose update would take a picture off it is listed with the reason and is not written.
+- **License changes**: if a license is activated, removed or expires while the dialog is open, the preview is built again, so check it before you sync. Your ticks and choices stay, rows that had nothing to do before are ticked, and a card edited in Anki that you had not decided about is set to leave Anki's text.
 - **Per-card inspection**: view each card's resolved deck target (flat base deck or `BaseDeck::Outer::Inner` subdeck), hierarchical `::` tags, rendered Front/Back preview, and an inline SVG canvas thumbnail with the occluded node mask highlighted.
 - **Routing & suspension summary**: the modal header shows the active deck routing mode, tag prefix, and whether new cards will suspend on sync; rows that will be suspended carry a **Suspends on sync** badge.
 - **Selective sync**: check or uncheck individual actionable cards (`Create`, `Update`, `Heal`), then click **Sync N cards**.
@@ -195,13 +203,13 @@ The mini-map rides on the card's **Back Extra** field (or **Back** for Basic edg
 - **Self-contained packages**: writes standard Anki `.apkg` ZIP archives containing a schema v11 `collection.anki2` SQLite database (`col`, `notes`, `cards`, `revlog`, `graves`), `media` JSON manifest, and deduplicated `c2a-<sha256>.png` files when Canvas Image Occlusion is enabled.
 - **Exact AnkiConnect parity**: applies the same flat or nested subdeck routing, hierarchical `::` and optional legacy `canvas/<slug>` tags, initial card suspension, Markdown/MathJax rendering, Cloze ordinal card generation, duplicate-guard disambiguation, and card-back mini-maps as live AnkiConnect sync. Note GUIDs come from each card's key, so importing a new export updates the notes of the last one. The exceptions add new notes beside the old ones: a renamed or moved canvas, and a label that moved between the canvas diagram and a picture, which also happens once after updating from 0.1.0. Delete the old ones after importing.
 - **No AnkiConnect needed**: generation runs fully offline in-memory, so `.apkg` export works even while Anki Desktop is closed - import the file into Anki Desktop or AnkiMobile yourself.
-- **Configurable output folder**: configure **.apkg export folder (Pro)** in Settings, or leave it blank to save `<canvas>.apkg` alongside the source `.canvas` file (or `<folder>.apkg` inside the chosen folder).
+- **Configurable output folder**: configure **.apkg export folder** (Pro) in Settings, or leave it blank to save `<canvas>.apkg` alongside the source `.canvas` file (or `<folder>.apkg` inside the chosen folder).
 
 ---
 
 ## 9. QBank & Exam-Block Tagging, Card-Back Drawer & Cram Sessions (Pro)
 
-The QBank tagging, card-back drawer and cram builder below are currently **unlocked in early access** - no license key is required yet. They may need a Pro license later; the settings toggles already carry a `(Pro)` label so the boundary is visible.
+The QBank tagging, the card-back drawer and the cram builder below need a Canvas2Anki Pro license. Without one, `#UWorld::14203` and the like stay in the card's text as written, and no tags or drawer are made. **Clear cram tag from Anki cards** works without a license, because it only removes what Canvas2Anki added.
 
 ### QBank & exam-block markers
 
@@ -218,11 +226,11 @@ Write inline markers in any text node or edge label and Canvas2Anki turns them i
 
 - Tags nest under the same path as the card's canvas tags: `<prefix>::<vault folders>::<canvas name>[::<groups>]::qbank::<bank>::<ref>` - for example `#C2A::study::bio::glycolysis::qbank::uworld::14203`. Edge cards union the markers of both endpoint nodes plus the edge label; single-node cards carry only their own node's markers. All marker tags are managed tags recorded in `sync-state.json`, so re-syncs update and prune them like any other Canvas2Anki tag.
 - Markers inside fenced code blocks, inline code, `$...$`/`$$...$$` math, link targets, and `\#` escapes are ignored - only what the card actually shows counts. `C#`, `#1`, `a#b`, and URL fragments never parse as markers.
-- **Strip inline hashtags from stems (Pro)** (on by default) removes `#tag` and `#Bank::ref` tokens from card fronts/backs so stems stay clean; QBank markers remain listed in the card-back drawer. Non-tag hashes (`C#`, `#1`, `a#b`) and code/math content are untouched.
+- **Strip inline hashtags from stems** (Pro) (on by default) removes `#tag` and `#Bank::ref` tokens from card fronts/backs so stems stay clean; QBank markers remain listed in the card-back drawer. Non-tag hashes (`C#`, `#1`, `a#b`) and code/math content are untouched.
 
 ### Missed Questions & Resources drawer
 
-When **QBank tags & card-back drawer (Pro)** is on (default), every card whose source text carries markers - or whose nodes connect to `file`/`link` canvas nodes - gets a collapsible section at the end of its back side (Back Extra for Cloze cards, Back for Basic and table cards, all five export paths):
+When **QBank tags & card-back drawer** (Pro) is on (default), every card whose source text carries markers - or whose nodes connect to `file`/`link` canvas nodes - gets a collapsible section at the end of its back side (Back Extra for Cloze cards, Back for Basic and table cards, all five export paths):
 
 ```html
 <details class="c2a-extra"><summary>Missed Questions & Resources</summary>…</details>
@@ -246,11 +254,11 @@ The **Build cram session / filtered deck query** command opens a modal that tags
 
 ## 10. AnkiMobile Media Optimizer, Card CSS & Orphan Sweep (Pro)
 
-Canvas2Anki uploads every image a card needs as `c2a-<sha256>` media through AnkiConnect. On large vault-image and occlusion-heavy decks those files can push Anki's media folder - and AnkiMobile sync - to sizes the phone handles poorly. The media optimizer, card CSS and orphan sweep below are **Canvas2Anki Pro** features, currently **unlocked in early access** through the `f4` entitlement (enabled for every install today, like the QBank tools); they may need a Pro license later.
+Canvas2Anki uploads every image a card needs as `c2a-<sha256>` media through AnkiConnect. On large vault-image and occlusion-heavy decks those files can push Anki's media folder - and AnkiMobile sync - to sizes the phone handles poorly. The media optimizer, card CSS and orphan sweep below are **Canvas2Anki Pro** features.
 
 ### Media compression settings
 
-Two settings under **Settings > Canvas2Anki** (marked Pro, editable in early access) control how `c2a-*` files are re-encoded before upload:
+Two settings under **Settings > Canvas2Anki** (Pro) control how `c2a-*` files are re-encoded before upload:
 
 - **Media max dimension (px)** (default `1200`; `0` keeps original dimensions): images larger than this on either side are scaled down proportionally.
 - **Media JPEG quality** (default `0.85`, clamped `0.1–1.0`): lossy quality for JPEG re-encodes. Higher values keep more detail; PNG stays lossless.
@@ -268,7 +276,7 @@ On the first Pro-enabled sync Canvas2Anki appends a small responsive-image block
 
 ### Orphaned media sweep
 
-Over time, media files left behind by deleted canvases or replaced images accumulate in the collection's media folder. **Clean up orphaned media files (Pro)** (command palette; unlocked in early access) scans the media folder and lists every `c2a-*` file that nothing references:
+Over time, media files left behind by deleted canvases or replaced images accumulate in the collection's media folder. **Clean up orphaned media files (Pro)** (command palette) scans the media folder and lists every `c2a-*` file that nothing references:
 
 - A file is **kept** if any Anki note field still references it - including notes Canvas2Anki did not create - or if a `.canvas` file in the vault would produce it on the next sync.
 - The preview lists only `c2a-*` orphan filenames; nothing is deleted until you check the ones to remove and confirm. Files not matching the `c2a-<hash>` pattern and files referenced by unmanaged notes are never listed or touched.
@@ -318,8 +326,8 @@ Also worth knowing:
 
 Canvas2Anki follows Obsidian's Optional Payments model:
 
-- **Free Core**: single-canvas sync, Edge Cloze, Edge Basic, Highlight-to-Cloze, `#C2A::` hierarchical tags (plus optional legacy `canvas/<group>` tags), Flat base deck routing, Sync-as-Suspended, and the Preview-Sync modal work without any license key or external network requests.
-- **Canvas2Anki Pro ($19 one-time, up to 3 computers)**: unlocks Canvas Image Occlusion - whole-canvas rasters and callout occlusion on vault images - Group-to-Subdeck routing, Color-rule filtering, Batch folder sync, the Card-back visual mini-map & `obsidian://` deep-links, Soft-archive deletion safety and Direct `.apkg` package export. Vault image resolution and `![[…]]` embeds are early-access features and do not require the license. Pathway grouping, the QBank tools, the cram builder, the mastery panel, the mobile-edit guard, the media optimizer, card CSS and orphan sweep are early-access Pro: unlocked for every install today, and they may need a license later.
+- **Free Core**: single-canvas sync, Edge Cloze, Edge Basic, Highlight-to-Cloze, `#C2A::` hierarchical tags (plus optional legacy `canvas/<group>` tags), Flat base deck routing, Sync-as-Suspended, renaming and moving canvases, the Preview-Sync modal, the mobile-edit guard that protects what you typed in Anki (**Warn** or **Off**), and **Clear cram tag from Anki cards** work without any license key or external network requests.
+- **Canvas2Anki Pro ($19 one-time, up to 3 computers)**: unlocks Canvas Image Occlusion (whole-canvas and callout cards), pictures and note links in text boxes, Pathway, drug and table cards with one-by-one reveal, Group-to-Subdeck routing, Color-rule filtering, Batch folder sync, the Card-back visual mini-map & `obsidian://` deep-links, Soft-archive deletion safety, Direct `.apkg` package export, QBank tags and the card-back drawer with hashtag stripping, the cram builder, image shrinking, card CSS and the leftover-media cleanup, the mastery panel, and **Pull into canvas** and **Strict** in the mobile-edit guard.
 - **Activating a key**: open **Settings > Canvas2Anki > Pro license**, paste the key you got after buying Pro (it starts with `C2A`), and press Return or click **Activate**. A label such as `License key:`, quotes, spaces, line breaks or lower case copied with it do not matter. Pro works at once, without a restart.
 - **Lost your key?** **Find my key** opens [Polar's customer portal](https://polar.sh/yjk-labs/portal).
 - **If activating does not work**, the message below the field says why and what to do, and what you typed stays: the key is incomplete or unknown, all 3 computers are in use (free a place in the portal), Polar cannot be reached (check your connection), something on this network answered instead of Polar, such as the block page of a school or hospital web filter (try another network), or the key was revoked.
@@ -327,6 +335,15 @@ Canvas2Anki follows Obsidian's Optional Payments model:
 - **What is sent**: your key, the organization and product IDs, the activation ID and, when you activate, that label. No computer or user name.
 - **Offline grace caching**: validated Pro licenses stay active offline for up to 14 days. Canvas2Anki asks Polar again about once a day, at startup and while Obsidian stays open, and as soon as a lost connection returns. If Polar answers that the key was revoked or this computer's place was freed, Pro switches off at once. An answer that is not Polar's, such as the block page of a school or hospital web filter, counts as being offline.
 - **Deactivate & Reset**: click **Deactivate** while online to free this computer's place, or free any place in Polar's customer portal (for a computer you no longer have). After **Deactivate** or **Reset locally**, Pro stays off on this computer until you enter a key again. If **Deactivate** cannot reach Polar, **Reset locally** appears: it clears the key from this computer without telling Polar, so the place stays in use until you free it in the portal. It also appears if the saved license cannot be read.
+
+### Without a license
+
+This applies before you buy Pro and after a license is removed or expires. Some of these tools worked without a key before 1.0.0. A sync of one canvas says what it left out for want of Pro: image occlusion, group subdecks, color filtering, pathway grouping and **Strict** if your settings ask for them, and QBank tags and pictures or note links if this canvas would have had them. It does not mention the mini-map or soft archive, which are on by default.
+
+- **Text you typed in Anki is still protected.** The mobile-edit guard works as **Warn**, also if **Strict** is saved; the saved setting is not changed, and a saved **Off** stays off. A quick sync leaves such a card alone, and the preview shows both texts with **Leave** and **Overwrite with Obsidian**.
+- **Pictures stay on your cards.** A card that shows a picture from a text box, and would get the `![[…]]` text in its place, is left as it is, with everything else on it. The sync says how many, and the preview shows which and why. If you take the picture out of the box yourself, the card updates as usual. With a license it updates again.
+- **Grouped pathway, drug and table cards stay as they are** in Anki. They no longer update, and each arrow gets an ordinary card. Cards that soft archive had set aside, such as the arrow cards that grouping replaced, are restored by the next sync.
+- **Other cards are written without what only Pro adds**, at the next sync, even if you did not change the canvas: the mini-map and the QBank drawer leave the back, QBank tags are removed, `#hashtags` return to the text, and a note link stays as the `![[Note]]` text you typed. With a license the next sync puts them back.
 
 ---
 
@@ -337,21 +354,19 @@ With **Soft-archive removed cards** enabled and a valid Pro license, Canvas2Anki
 - **Removed nodes**: deleting a node or edge from a `.canvas` file suspends its synced Anki cards and tags the note `c2a/archived` on the next sync.
 - **Deleted canvases**: deleting a `.canvas` file archives its cards the next time you sync the folder (or vault root) it lived in. Cards for canvases outside the synced scope are never touched. A renamed or moved canvas is not a deleted one; see section 12.
 - **Unreadable canvases**: a `.canvas` file that cannot be read or parsed during a folder sync is reported as a file error, and its cards are left alone, not suspended and not archived.
-- **Recovery**: re-adding the node or canvas restores the cards on the next sync - the `c2a/archived` tag is removed and the cards are unsuspended.
+- **Recovery**: re-adding the node or canvas restores the cards on the next sync - the `c2a/archived` tag is removed and the cards are unsuspended. Restoring needs no license and works with the setting off. It unsuspends every card of the note, also one you had suspended yourself before it was archived.
 - **Tag safety**: archiving only ever adds `c2a/archived`. Your manual Anki tags and `c2a/cram` tags are preserved, and archived cards keep all their other tags.
 - **Idempotent**: repeat syncs never re-suspend or re-tag an already archived card, so a card you manually unsuspend in Anki stays as you left it.
-- **Opt-out**: disabling the setting (or lacking Pro) restores the legacy behavior where removed cards simply stay in Anki untouched.
+- **Opt-out**: with the setting off, or without Pro, removed cards are not archived and simply stay in Anki untouched.
 - **Only removals archive**: unchecking a card in the preview or excluding it with a color filter never archives it - archiving happens only when the node, edge or canvas actually leaves the `.canvas` file. With **Pathway grouping** on, the exception is a pathway, drug or table card: filtering one of its boxes ungroups it, and the grouped card is archived until the filter lets it through again.
 
 Archived cards are easy to find in Anki's browser with `tag:c2a/archived`, and you can unsuspend them there at any time.
 
 ---
 
-## 15. Mastery Panel & Mobile-Edit Guard (Pro)
+## 15. Mastery Panel & Mobile-Edit Guard
 
-Both are unlocked in early access: no license key is required yet.
-
-### Mastery panel
+### Mastery panel (Pro)
 
 - Open it from the ribbon icon or the **Open mastery panel** command. It is read-only: it never writes to Anki or the vault.
 - The panel aggregates AnkiConnect `cardsInfo` (intervals, lapses, reps, queue, suspended) and `notesInfo` (tags) for every note Canvas2Anki has synced, matched through `sync-state.json` noteIds.
@@ -361,6 +376,8 @@ Both are unlocked in early access: no license key is required yet.
 - **Mastery panel refresh** in Settings chooses manual refresh or every 1, 5, or 15 minutes while the panel is open.
 
 ### Mobile-edit guard
+
+The guard is free. **Pull into canvas** and **Strict** need Pro; without a license **Pull into canvas** is shown as needing Pro, and a saved **Strict** works as **Warn**.
 
 - Every note write records a per-field snapshot (`lastSyncedFields`) in `sync-state.json`, and the next sync compares Anki with it. Anki stores text in composed form (NFC), with plain line ends and without control characters; a difference of only that kind is not an edit.
 - When a canvas change would update a note whose live Anki fields diverged from that snapshot - typically an edit made on AnkiMobile - the Preview modal flags the card **Changed outside Canvas2Anki** with per-card choices:
@@ -381,4 +398,4 @@ Both are unlocked in early access: no license key is required yet.
 - **Optional license verification**: external HTTPS calls go strictly to `https://api.polar.sh/v1/customer-portal/license-keys/*` and only when a license key is saved or managed. Unlicensed users make zero external network requests, and clicking an `obsidian://` link on a Pro card opens Obsidian locally without making network requests.
 - **Zero telemetry**: no analytics, personal identifiers, hostnames, or vault contents are transmitted.
 - **Non-destructive sync**: Canvas2Anki never deletes Anki notes. Removed canvas content either stays untouched (default) or is soft-archived - suspended and tagged `c2a/archived` - when the Pro soft-archive feature is enabled. Mapping state is stored locally in `<Vault>/.obsidian/plugins/canvas-to-anki/` (`sync-state.json`). The Pro license is kept on this computer, not in a vault.
-- **Pro tools in early access**: the QBank/exam tags and drawer, the cram builder, the mastery panel and the mobile-edit guard are unlocked in early access and add no network calls beyond the local AnkiConnect endpoint; `c2a/cram` is a local Anki tag like any other.
+- **Pro tools**: the QBank/exam tags and drawer, the cram builder and the mastery panel add no network calls beyond the local AnkiConnect endpoint; `c2a/cram` is a local Anki tag like any other.
